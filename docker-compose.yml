@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: money-broker-db
+    environment:
+      POSTGRES_DB: money_broker_db
+      POSTGRES_USER: broker_user
+      POSTGRES_PASSWORD: broker_secure_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U broker_user -d money_broker_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - money-broker-network
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend-service
+      dockerfile: Dockerfile
+    container_name: money-broker-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/money_broker_db
+      SPRING_DATASOURCE_USERNAME: broker_user
+      SPRING_DATASOURCE_PASSWORD: broker_secure_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      JWT_SECRET: your-super-secret-key-min-256-bits-long-change-in-production-environment-secret-key
+      JWT_EXPIRATION: 86400000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - money-broker-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend-service
+      dockerfile: Dockerfile
+    container_name: money-broker-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:8080/api
+      REACT_APP_COMMISSION_PERCENTAGE: 2
+      REACT_APP_COMMISSION_FIXED: 50
+    depends_on:
+      - backend
+    networks:
+      - money-broker-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  money-broker-network:
+    driver: bridge

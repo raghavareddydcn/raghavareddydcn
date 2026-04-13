@@ -1,0 +1,41 @@
+# Root .gitignore
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build outputs
+dist/
+build/
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+target/
+
+# Database
+*.sql.bak
+postgres_data/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Temporary files
+*.tmp
+*.temp
+/temp
+/tmp

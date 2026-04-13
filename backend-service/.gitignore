@@ -1,0 +1,31 @@
+# .gitignore for Backend
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.DS_Store
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+
+*.log
+*.xml.orig
+
+# Spring Boot
+spring-boot-devtools*
+HELP.md
+
+# Gradle
+.gradle
+build/
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# Environment
+.env
+.env.local
